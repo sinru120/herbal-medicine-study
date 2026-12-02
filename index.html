@@ -82,6 +82,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .option.wrong{border-color:var(--bad-line);background:var(--bad-bg)}.option.wrong .letter{background:var(--bad-line);color:var(--surface)}
 .feedback{margin-top:15px;padding:14px;border-radius:13px;font-size:14px;line-height:1.65}
 .feedback.good{background:var(--good-bg);color:var(--good-fg)}.feedback.bad{background:var(--bad-bg);color:var(--bad-fg)}
+.explanation{margin-top:12px;padding:13px 14px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);color:var(--ink);font-size:14px;line-height:1.7}.explanation strong{display:block;color:var(--green);margin-bottom:4px}
 .bottom{display:flex;justify-content:space-between;gap:10px;margin-top:16px;align-items:center;flex-wrap:wrap}
 .confirmbar{margin-top:14px;padding:14px;border-radius:13px;background:var(--bad-bg);color:var(--bad-fg);font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .confirmbar span{flex:1 1 200px}
@@ -331,6 +332,12 @@ function choose(value,button){
  const f=$("feedback");f.hidden=false;f.className="feedback "+(ok?"good":"bad");
  f.textContent=ok?"答對了！":`答錯了，正確答案是：${q.answer}`;
  const pair=document.createElement("div");pair.className="meta";pair.textContent=`${q.card.name} ＝ ${q.card.latin}｜${catOf(q.card)}`;f.appendChild(pair);
+ const explanation=document.createElement("div");explanation.className="explanation";
+ const details=cardDetails[q.card.name]||[];
+ const explanationTitle=document.createElement("strong");explanationTitle.textContent="本題解析";
+ const explanationText=document.createElement("div");
+ explanationText.textContent=details.length?`${q.card.name} 的拉丁學名是 ${q.card.latin}。${details[0]||""}${details[1]?"。記憶提示："+details[1]:""}`:`${q.card.name} 對應的拉丁學名是 ${q.card.latin}。本題重點是熟悉這組中藥名稱與拉丁學名的配對。`;
+ explanation.append(explanationTitle,explanationText);f.appendChild(explanation);
  $("next").disabled=false;$("liveScore").textContent=`答對 ${correct} 題`;
  $("quizBar").style.width=((current+1)/questions.length*100)+"%";
  if(matchMedia("(hover:hover)").matches)$("next").focus({preventScroll:true});else $("next").scrollIntoView({block:"nearest",behavior:"smooth"});
