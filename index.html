@@ -336,8 +336,26 @@ function choose(value,button){
  const details=cardDetails[q.card.name]||[];
  const explanationTitle=document.createElement("strong");explanationTitle.textContent="本題解析";
  const explanationText=document.createElement("div");
- explanationText.textContent=details.length?`${q.card.name} 的拉丁學名是 ${q.card.latin}。${details[0]||""}${details[1]?"。記憶提示："+details[1]:""}`:`${q.card.name} 對應的拉丁學名是 ${q.card.latin}。本題重點是熟悉這組中藥名稱與拉丁學名的配對。`;
- explanation.append(explanationTitle,explanationText);f.appendChild(explanation);
+ explanationText.textContent=details.length? `${q.card.name} 的拉丁學名是 ${q.card.latin}。${details[0]||""}${details[1]?"。記憶提示："+details[1]:""}`:`${q.card.name} 對應的拉丁學名是 ${q.card.latin}。`;
+ explanation.append(explanationTitle,explanationText);
+ const optionList=document.createElement("div");optionList.style.marginTop="10px";
+ const optionHeading=document.createElement("strong");optionHeading.textContent="四個選項逐一解析";optionHeading.style.display="block";optionHeading.style.color="var(--green)";optionHeading.style.marginBottom="6px";optionList.appendChild(optionHeading);
+ q.opts.forEach((opt,i)=>{
+  const matched=allCards.find(card=>card[q.direction==="cn"?"latin":"name"]===opt);
+  const line=document.createElement("div");line.style.marginTop="7px";
+  const isCorrect=opt===q.answer;
+  const title=document.createElement("strong");title.textContent=`${"ABCD"[i]}. ${opt}${isCorrect?"（正確答案）":""}`;
+  line.appendChild(title);
+  const desc=document.createElement("div");desc.style.marginLeft="18px";
+  if(matched){
+   const matchedDetails=cardDetails[matched.name]||[];
+   desc.textContent=q.direction==="cn"
+    ? `${matched.name}：${matched.latin}。${matchedDetails[0]||"此選項是另一味中藥的拉丁學名。"}`
+    : `${matched.name} 的拉丁學名是 ${matched.latin}。${matchedDetails[0]||"此選項對應另一味中藥。"}`;
+  }else{desc.textContent="此選項不在目前題庫的中藥項目中。";}
+  line.appendChild(desc);optionList.appendChild(line);
+ });
+ explanation.appendChild(optionList);f.appendChild(explanation);
  $("next").disabled=false;$("liveScore").textContent=`答對 ${correct} 題`;
  $("quizBar").style.width=((current+1)/questions.length*100)+"%";
  if(matchMedia("(hover:hover)").matches)$("next").focus({preventScroll:true});else $("next").scrollIntoView({block:"nearest",behavior:"smooth"});
